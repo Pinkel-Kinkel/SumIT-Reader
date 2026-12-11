@@ -13,9 +13,10 @@ android {
     // Release builds are signed with the key from GitHub secrets, so every new APK installs over the old one
     // and keeps the summaries already saved on the phone. Without the secrets, fall back to the debug key.
     def ks = System.getenv('SUMIT_KEYSTORE_FILE')
+    def hasKey = ks != null && file(ks).exists()
     signingConfigs {
         release {
-            if (ks && file(ks).exists()) {
+            if (hasKey) {
                 storeFile file(ks)
                 storePassword System.getenv('SUMIT_KEYSTORE_PASSWORD')
                 keyAlias System.getenv('SUMIT_KEY_ALIAS')
@@ -26,7 +27,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig (ks && file(ks).exists()) ? signingConfigs.release : signingConfigs.debug
+            signingConfig = hasKey ? signingConfigs.release : signingConfigs.debug
         }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
