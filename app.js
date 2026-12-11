@@ -82,7 +82,15 @@
     const pdf = it.pdfs && it.pdfs[0]; $('pdf').hidden = !pdf;
     $('pdf').onclick = async () => {
       const rec = await getFile(it.id + '/' + pdf); if (!rec) return;
-      window.open(URL.createObjectURL(new Blob([rec], { type: 'application/pdf' })), '_blank');
+      const blob = new Blob([rec], { type: 'application/pdf' });
+      // Inside the Android app a blob: PDF cannot open, so the app gets the bytes and opens a PDF viewer.
+      if (window.SumITAndroid) {
+        const r = new FileReader();
+        r.onload = () => window.SumITAndroid.openPdf(String(r.result).split(',')[1] || '', it.title + '.pdf');
+        r.readAsDataURL(blob);
+        return;
+      }
+      window.open(URL.createObjectURL(blob), '_blank');
     };
     history.pushState({ v: 1 }, '');
   }
